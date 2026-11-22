@@ -1,0 +1,73 @@
+//*lights
+	spriteset(odakyu50000_lights_front, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP,      "src/private/Kanto/odakyu/odakyu50000/odakyu50000_lights.png"){ tmpl_std_v3(0, 0) }
+	spriteset(odakyu50000_lights_back, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP,      "src/private/Kanto/odakyu/odakyu50000/odakyu50000_lights.png"){ tmpl_std_v3(0, 25) }
+  switch(FEAT_TRAINS, SELF, sw_odakyu50000_lights, train_is_driving_backwards != vehicle_is_flipped){
+    1: odakyu50000_lights_back;
+    odakyu50000_lights_front;
+  }
+//*livery 1
+	spriteset(odakyu50000_head, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP,      "src/private/Kanto/odakyu/odakyu50000/odakyu50000_1.png"){ tmpl_long(0, 0) }
+	spriteset(odakyu50000_wag, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP,      "src/private/Kanto/odakyu/odakyu50000/odakyu50000_1.png"){ tmpl_std_v3(0, 25) }
+	spriteset(odakyu50000_wag_rev, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP,      "src/private/Kanto/odakyu/odakyu50000/odakyu50000_1.png"){ tmpl_std_7_rev_v3(0, 25) }
+	spriteset(odakyu50000_mot, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP,      "src/private/Kanto/odakyu/odakyu50000/odakyu50000_1.png"){ tmpl_std_v3(0, 50) }
+	spriteset(odakyu50000_mot_rev, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP,      "src/private/Kanto/odakyu/odakyu50000/odakyu50000_1.png"){ tmpl_std_7_rev_v3(0, 50) }
+
+  switch(FEAT_TRAINS, SELF, sw_odakyu50000_wag, position_in_vehid_chain_from_end<2){
+    0: odakyu50000_wag_rev;    odakyu50000_wag;
+  }
+  switch(FEAT_TRAINS, SELF, sw_odakyu50000_mot, position_in_vehid_chain_from_end<2){
+    0: odakyu50000_mot_rev;    odakyu50000_mot;
+  }
+//
+//*purchase
+  spriteset(odakyu50000_1_front_base_c1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP,      "src/private/Kanto/odakyu/odakyu50000/odakyu50000_1.png"){ tmpl_purchase_1c_dual(0, 0) }
+  spriteset(odakyu50000_1_car_base_c2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP,      "src/private/Kanto/odakyu/odakyu50000/odakyu50000_1.png"){ tmpl_purchase_2c_dual(0, 25) }
+  GRAPHIC_STACK_2(odakyu50000_purchase, odakyu50000_1_front_base_c1, odakyu50000_1_car_base_c2)
+//
+
+  TRAIN_CONSTRUCTOR_2(sw_odakyu50000_head, odakyu50000_head, sw_odakyu50000_lights)
+//*livery 1
+	//panto placer
+		//1 (10)
+			switch(FEAT_TRAINS, SELF, sw_odakyu50000_panto_placer_main_1,position_in_vehid_chain %5){
+				1: sw_odakyu50000_mot;
+				sw_odakyu50000_wag;
+			}
+		//2
+			switch(FEAT_TRAINS, SELF, sw_odakyu50000_panto_placer_main_2,position_in_vehid_chain %3){
+				0: sw_odakyu50000_mot;
+				sw_odakyu50000_wag;
+			}
+      switch(FEAT_TRAINS, SELF, sw_odakyu50000_panto_placer_main,num_vehs_in_vehid_chain){
+        1:sw_odakyu50000_panto_placer_main_2;
+        4..6:sw_odakyu50000_panto_placer_main_2;
+        sw_odakyu50000_panto_placer_main_1;
+      }
+	//front-end-fixer
+		switch(FEAT_TRAINS, SELF, sw_odakyu50000_lv,vehicle_type_id){
+			mu_car:sw_odakyu50000_panto_placer_main;
+      sw_odakyu50000_head;
+    }
+//
+//post fixers
+//capacity-changer
+	switch(FEAT_TRAINS, SELF, sw_odakyu50000_car_capacity_main,position_in_vehid_chain%8){
+    1:12;
+    6:10;
+    40;
+	}
+	switch(FEAT_TRAINS, SELF, sw_odakyu50000_capacity_main,vehicle_type_id){
+    mu_car: sw_odakyu50000_car_capacity_main;
+    default: 48;
+	}
+//power fix
+	switch(FEAT_TRAINS, SELF, sw_odakyu50000_car_power_main,position_in_vehid_chain %10){
+    0..3:return 68;
+    4..8:return 67;
+    return 0;
+	}
+	switch(FEAT_TRAINS, SELF, sw_odakyu50000_power_main,vehicle_type_id){
+    mu_car:sw_odakyu50000_car_power_main;
+    return 0;
+	}
+//
